@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학교용 타이머</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+        }
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px;
+            gap: 20px;
+        }
+        .timer {
+            font-size: 8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+        .progress-bar-inner {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            transition: transform 0.1s linear;
+            transform-origin: left;
+        }
+        .controls {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .controls button {
+            font-size: 1.2rem;
+            padding: 12px 25px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        #startBtn {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white;
+        }
+        #pauseBtn {
+            background: linear-gradient(45deg, #ff9966, #ff5e62);
+            color: white;
+        }
+        #resetBtn {
+            background: linear-gradient(45deg, #ff512f, #dd2476);
+            color: white;
+        }
+        .presets {
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            gap: 10px;
+        }
+        .presets button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            min-width: 80px;
+        }
+        .presets button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        @media (max-width: 600px) {
+            .timer {
+                font-size: 4rem;
+                padding: 15px 30px;
+            }
+            .controls button {
+                padding: 10px 20px;
+                font-size: 1rem;
+                margin: 5px;
+            }
+            .presets {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presets">
+        <button onclick="setTime(1)">1분</button>
+        <button onclick="setTime(3)">3분</button>
+        <button onclick="setTime(5)">5분</button>
+        <button onclick="setTime(10)">10분</button>
+    </div>
+    <div class="timer-container">
+        <div class="timer" id="display">00:00</div>
+        <div class="progress-bar">
+            <div class="progress-bar-inner"></div>
+        </div>
+    </div>
+    <div class="controls">
+        <button id="startBtn">시작</button>
+        <button id="pauseBtn">일시정지</button>
+        <button id="resetBtn">리셋</button>
+    </div>
+
+    <script>
+        let timeLeft = 0;
+        let totalTime = 0;
+        let timerId = null;
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressBar = document.querySelector('.progress-bar-inner');
+
+        function updateProgress(timeLeft, total) {
+            if (total === 0) return;
+            const progress = timeLeft / total;
+            progressBar.style.transform = `scaleX(${progress})`;
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            updateProgress(timeLeft, totalTime);
+        }
+
+        function startTimer() {
+            if (timerId === null && timeLeft > 0) {
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    if (timeLeft === 0) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        alert('시간이 종료되었습니다!');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+        }
+
+        function resetTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            timeLeft = 0;
+            updateDisplay();
+        }
+
+        function setTime(minutes) {
+            timeLeft = minutes * 60;
+            totalTime = timeLeft;
+            updateDisplay();
+        }
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+    </script>
+</body>
+</html>
